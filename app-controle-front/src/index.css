@@ -1,0 +1,359 @@
+:root {
+  --brand-1: #6366f1;
+  --brand-2: #06b6d4;
+  --bg: #0b1020;
+  --surface: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-secondary-color: var(--muted);
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.text-secondary {
+  color: var(--muted) !important;
+}
+
+.app-shell {
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.25), transparent 60%),
+    radial-gradient(800px 500px at 110% 10%, rgba(6, 182, 212, 0.18), transparent 60%),
+    var(--bg);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Botões ---------- */
+.btn-gradient {
+  background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+  border: 0;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-gradient:hover,
+.btn-gradient:focus {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(99, 102, 241, 0.5);
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  background: rgba(11, 16, 32, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.app-header .navbar-brand {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.brand-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-size: 1.15rem;
+}
+.app-header .nav-link {
+  color: var(--muted);
+  border-radius: 8px;
+  padding-inline: 0.75rem !important;
+  transition: color 0.15s, background 0.15s;
+}
+.app-header .nav-link:hover,
+.app-header .nav-link.active {
+  color: #fff;
+  background: var(--surface);
+}
+.app-header .dropdown-menu {
+  background: #111833;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem;
+}
+.app-header .dropdown-item {
+  border-radius: 8px;
+}
+
+/* ---------- Hero / Home ---------- */
+.hero-pill {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+/* ---------- Cards de serviço ---------- */
+.service-card {
+  --accent: var(--brand-1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(400px 160px at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.service-card:hover {
+  color: var(--text);
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 20px 40px -12px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.service-card:hover::before {
+  opacity: 1;
+}
+.service-card > * {
+  position: relative;
+}
+.service-card p {
+  color: var(--muted);
+}
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 1.75rem;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: transform 0.2s ease;
+}
+.service-icon-lg {
+  width: 96px;
+  height: 96px;
+  font-size: 2.6rem;
+  border-radius: 26px;
+}
+.service-card:hover .service-icon {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.service-cta {
+  margin-top: auto;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+.service-cta i {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.service-card:hover .service-cta i {
+  transform: translateX(4px);
+}
+
+.badge-soon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+  border-top: 1px solid var(--border);
+  background: rgba(11, 16, 32, 0.6);
+}
+.footer-brand {
+  color: #fff;
+  font-size: 1.1rem;
+}
+.footer-link {
+  color: var(--muted);
+  text-decoration: none;
+  margin-inline: 0.5rem;
+  transition: color 0.15s;
+}
+.footer-link:hover {
+  color: #fff;
+}
+
+/* ---------- Painéis / tabela de clientes ---------- */
+.glass-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.search-group .form-control,
+.search-group .input-group-text {
+  border-color: var(--border);
+}
+.search-group .form-control:focus {
+  box-shadow: none;
+  border-color: var(--border);
+}
+.search-group:focus-within {
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+}
+
+.clients-table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.03);
+  --bs-table-border-color: var(--border);
+}
+.clients-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-block: 0.9rem;
+}
+.clients-table td,
+.clients-table th {
+  padding-inline: 1rem;
+}
+.clients-table .min-w-0 {
+  min-width: 0;
+  max-width: 280px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+.status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-badge.on {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+.status-badge.off {
+  color: var(--muted);
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.btn-icon:hover {
+  color: #fff;
+  background: rgba(99, 102, 241, 0.15);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+.btn-icon.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.pagination {
+  --bs-pagination-bg: transparent;
+  --bs-pagination-border-color: var(--border);
+  --bs-pagination-color: var(--text);
+  --bs-pagination-hover-bg: var(--surface);
+  --bs-pagination-hover-color: #fff;
+  --bs-pagination-active-bg: var(--brand-1);
+  --bs-pagination-active-border-color: var(--brand-1);
+  --bs-pagination-disabled-bg: transparent;
+  --bs-pagination-disabled-border-color: var(--border);
+}
+
+/* ---------- Modal / toasts ---------- */
+.app-modal {
+  background: #111833;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+}
+.app-modal .form-control {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--border);
+}
+.app-modal .form-control:focus {
+  border-color: var(--brand-1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+.form-check-input:checked {
+  background-color: var(--brand-1);
+  border-color: var(--brand-1);
+}
+
+.app-toast {
+  color: #fff;
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+}
+.app-toast-success {
+  background: rgba(16, 185, 129, 0.9);
+}
+.app-toast-danger {
+  background: rgba(239, 68, 68, 0.9);
+}
