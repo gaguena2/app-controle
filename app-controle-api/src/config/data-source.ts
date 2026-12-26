@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { DataSource, type DataSourceOptions } from "typeorm";
 import { env } from "./env.js";
+import { Address } from "../entities/Address.js";
 import { Client } from "../entities/Client.js";
 
 const defaultPorts: Record<typeof env.DB_TYPE, number> = {
@@ -16,7 +17,7 @@ const common = {
   port: env.DB_PORT ?? defaultPorts[env.DB_TYPE],
   username: env.DB_USER,
   password: env.DB_PASSWORD,
-  entities: [Client],
+  entities: [Client, Address],
   synchronize: env.DB_SYNCHRONIZE,
   logging: env.DB_LOGGING,
 };

@@ -6,6 +6,7 @@ import { useToast } from '../components/Toasts.tsx'
 import { useDebounce } from '../hooks/useDebounce.ts'
 import { ApiError } from '../services/api.ts'
 import { clientService } from '../services/clientService.ts'
+import { maskDocument, personTypeOf } from '../utils/document.ts'
 import type { Client, ClientInput, Paginated } from '../types/client.ts'
 
 const LIMIT = 10
@@ -190,6 +191,7 @@ export default function Clients() {
                     <th>Cliente</th>
                     <th className="d-none d-md-table-cell">Telefone</th>
                     <th className="d-none d-lg-table-cell">Documento</th>
+                    <th className="d-none d-lg-table-cell">Cidade</th>
                     <th>Status</th>
                     <th className="d-none d-lg-table-cell">Cadastro</th>
                     <th className="text-end">Ações</th>
@@ -203,12 +205,15 @@ export default function Clients() {
                           <span className="avatar">{initials(c.name)}</span>
                           <div className="min-w-0">
                             <div className="fw-semibold text-truncate">{c.name}</div>
-                            <div className="small text-secondary text-truncate">{c.email}</div>
+                            <div className="small text-secondary text-truncate">{c.email || 'Sem e-mail'}</div>
                           </div>
                         </div>
                       </td>
                       <td className="d-none d-md-table-cell">{c.phone || <span className="text-secondary">—</span>}</td>
-                      <td className="d-none d-lg-table-cell">{c.document || <span className="text-secondary">—</span>}</td>
+                      <td className="d-none d-lg-table-cell">{c.document ? maskDocument(c.document, personTypeOf(c.document)) : <span className="text-secondary">—</span>}</td>
+                      <td className="d-none d-lg-table-cell">
+                        {c.addresses[0] ? `${c.addresses[0].city} / ${c.addresses[0].state}` : <span className="text-secondary">—</span>}
+                      </td>
                       <td>
                         <span className={`status-badge ${c.active ? 'on' : 'off'}`}>
                           {c.active ? 'Ativo' : 'Inativo'}

@@ -62,11 +62,12 @@ src/
 ├── config/
 │   ├── env.ts             # Lê e valida o .env com Zod
 │   └── data-source.ts     # DataSource do TypeORM (escolhe o banco por DB_TYPE)
-├── entities/Client.ts     # Entidade (tabela clients)
+├── entities/              # Client (tabela clients) e Address (tabela addresses)
 ├── repositories/          # Repositórios do TypeORM
 ├── services/              # Regras de negócio (paginação, unicidade, etc.)
 ├── controllers/           # Recebem a requisição, validam e respondem
 ├── validators/            # Schemas Zod
+├── utils/document.ts      # Limpeza e validação de CPF/CNPJ
 ├── routes/                # Definição das rotas
 ├── middlewares/           # errorHandler
 └── errors/AppError.ts     # Erros HTTP (NotFound, Conflict...)
@@ -93,11 +94,29 @@ Todas as rotas usam o prefixo `/api`.
 |---|---|---|
 | `id` | uuid | gerado pelo banco |
 | `name` | string | obrigatório, de 2 a 150 caracteres |
-| `email` | string | obrigatório, e-mail válido, único, salvo em minúsculas |
+| `email` | string \| null | opcional, e-mail válido, único, salvo em minúsculas |
 | `phone` | string \| null | até 20 caracteres |
-| `document` | string \| null | até 20 caracteres, único |
+| `personType` | `PF` \| `PJ` | deduzido do documento, quando houver. `null` em cadastros antigos |
+| `document` | string \| null | CPF ou CNPJ válido (inclusive CNPJ com letras), único, salvo sem pontuação |
+| `municipalRegistration` | string \| null | inscrição municipal, até 30 caracteres |
+| `addresses` | Address[] | endereços do cliente, com o principal primeiro |
 | `active` | boolean | padrão `true` |
 | `createdAt` / `updatedAt` | date | preenchidos automaticamente |
+
+### Endereço (`addresses`)
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `id` | uuid | gerado pelo banco. No PUT, envie para manter ou editar um endereço existente |
+| `street`, `district`, `city` | string | obrigatórios |
+| `number` | string | obrigatório, até 20 caracteres. Use `SN` se não houver |
+| `complement` | string \| null | até 100 caracteres |
+| `state` | string | obrigatório, sigla da UF |
+| `zipCode` | string | obrigatório, 8 dígitos, salvo sem pontuação |
+| `cityIbgeCode` | string \| null | código IBGE do município, 7 dígitos |
+| `isPrimary` | boolean | só um por cliente. Se nenhum for marcado, vale o primeiro |
+
+No PUT, a lista `addresses` **substitui** a atual: endereços que ficarem de fora são excluídos. Se `addresses` não for enviado, nada muda. Ao excluir o cliente, os endereços são excluídos junto.
 
 Exemplo:
 

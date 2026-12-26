@@ -45,7 +45,9 @@ src/
 │   ├── ServiceCard.tsx    # Card/botão de cada serviço
 │   ├── Modal.tsx          # Modal do Bootstrap controlado pelo React
 │   ├── Toasts.tsx         # Notificações de sucesso e erro (useToast)
-│   └── clients/ClientFormModal.tsx  # Formulário de cadastro e edição
+│   └── clients/
+│       ├── ClientFormModal.tsx  # Formulário de cadastro e edição
+│       └── AddressFields.tsx    # Campos de um endereço
 └── pages/
     ├── Home.tsx           # Tela inicial com os serviços centralizados
     ├── Clients.tsx        # /clientes: listagem, busca, paginação, edição e exclusão
@@ -63,7 +65,7 @@ Os ícones usam as classes do [Bootstrap Icons](https://icons.getbootstrap.com),
 
 - listar clientes, com paginação e busca por nome ou e-mail
 - ver os detalhes de um cliente
-- cadastrar e editar clientes (nome, e-mail, telefone, documento, ativo)
+- cadastrar e editar clientes (pessoa física ou jurídica, nome, CPF/CNPJ, inscrição municipal, e-mail, telefone, ativo e um ou mais endereços)
 - remover clientes, com confirmação
 
 O botão "Novo cliente" do header abre `/clientes?novo=1`, que já mostra o formulário aberto. Os outros serviços ainda usam a tela provisória "Em breve".

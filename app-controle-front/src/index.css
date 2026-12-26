@@ -332,13 +332,35 @@ body {
   border-radius: 20px;
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
 }
-.app-modal .form-control {
+.app-modal .form-control,
+.app-modal .form-select {
   background: rgba(255, 255, 255, 0.03);
   border-color: var(--border);
 }
-.app-modal .form-control:focus {
+.app-modal .form-control:focus,
+.app-modal .form-select:focus {
   border-color: var(--brand-1);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+.app-modal .form-select {
+  background-color: #171e39;
+  background-image: var(--bs-form-select-bg-img);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 12px;
+}
+.form-section {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.address-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
 }
 .form-check-input:checked {
   background-color: var(--brand-1);
