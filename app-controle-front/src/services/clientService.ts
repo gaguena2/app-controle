@@ -7,6 +7,9 @@ export const clientService = {
     if (params.search) qs.set('search', params.search)
     return api<Paginated<Client>>(`/clients?${qs}`)
   },
+  get(id: string) {
+    return api<Client>(`/clients/${id}`)
+  },
   create(input: ClientInput) {
     return api<Client>('/clients', { method: 'POST', body: JSON.stringify(input) })
   },

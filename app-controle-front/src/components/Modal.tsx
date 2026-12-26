@@ -6,7 +6,7 @@ type Props = {
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
-  size?: 'sm' | 'lg'
+  size?: 'sm' | 'lg' | 'xl'
 }
 
 // Modal do Bootstrap controlado pelo React (sem depender do JS do Bootstrap)

@@ -11,7 +11,11 @@ export function errorHandler(err: Error, _req: Request, res: Response, _next: Ne
   }
 
   if (err instanceof AppError) {
-    return res.status(err.statusCode).json({ error: err.message });
+    return res.status(err.statusCode).json({ error: err.message, code: err.code });
+  }
+
+  if ("type" in err && err.type === "entity.too.large") {
+    return res.status(413).json({ error: "File too large", code: "FILE_TOO_LARGE" });
   }
 
   console.error(err);

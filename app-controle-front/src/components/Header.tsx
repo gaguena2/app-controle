@@ -1,7 +1,10 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext.tsx'
 import { services } from '../data/services.ts'
 
 export default function Header() {
+  const { user, logout } = useAuth()
+
   return (
     <header className="app-header sticky-top">
       <nav className="navbar navbar-expand-lg navbar-dark">
@@ -62,6 +65,30 @@ export default function Header() {
                   <i className="bi bi-person-plus me-1" />
                   Novo cliente
                 </Link>
+              </li>
+              <li className="nav-item dropdown ms-lg-2">
+                <a
+                  className="nav-link dropdown-toggle"
+                  href="#"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i className="bi bi-person-circle me-1" />
+                  {user?.username}
+                </a>
+                <ul className="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
+                  <li>
+                    <Link to="/senha" className="dropdown-item d-flex align-items-center gap-2">
+                      <i className="bi bi-key" /> Trocar senha
+                    </Link>
+                  </li>
+                  <li>
+                    <button type="button" className="dropdown-item d-flex align-items-center gap-2" onClick={logout}>
+                      <i className="bi bi-box-arrow-right" /> Sair
+                    </button>
+                  </li>
+                </ul>
               </li>
             </ul>
           </div>

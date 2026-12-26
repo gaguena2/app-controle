@@ -1,3 +1,4 @@
+import InvoiceImport from '../components/invoices/InvoiceImport.tsx'
 import ServiceCard from '../components/ServiceCard.tsx'
 import { services } from '../data/services.ts'
 
@@ -13,9 +14,11 @@ export default function Home() {
             Bem-vindo ao <span className="text-gradient">App Controle</span>
           </h1>
           <p className="lead text-secondary mb-0">
-            Escolha um serviço para começar.
+            Envie uma nota ou escolha um serviço para começar.
           </p>
         </div>
+
+        <InvoiceImport />
 
         <div className="row g-4 justify-content-center">
           {services.map((s) => (

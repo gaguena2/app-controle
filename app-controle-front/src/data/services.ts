@@ -49,11 +49,11 @@ export const services: Service[] = [
     available: false,
   },
   {
-    title: 'Configurações',
-    description: 'Usuários e preferências do sistema.',
+    title: 'Administração',
+    description: 'Usuários que acessam o sistema.',
     icon: 'bi-gear-fill',
-    path: '/configuracoes',
+    path: '/admin/usuarios',
     accent: '#8b5cf6',
-    available: false,
+    available: true,
   },
 ]
