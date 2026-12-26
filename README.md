@@ -1,19 +1,43 @@
 # App Controle
 
-Monorepo do App Controle, um sistema de cadastro e controle de clientes.
+Monorepo do App Controle, um sistema de controle de clientes e vendas de serviço, alimentado pelas notas da prefeitura (NFS-e).
+
+## O que o sistema faz
+
+- **Enviar nota**: na tela inicial, a partir do PDF da NFS-e, cadastra o cliente (se não existir) e gera a venda. Se a leitura ficar incompleta, abre os formulários com o que foi lido.
+- **Clientes**: cadastro de pessoa física ou jurídica, com vários endereços.
+- **Vendas**: cada cliente tem várias, com os campos da nota e o PDF anexado.
+- **Usuários**: login obrigatório em todas as telas e rotas. Todos os usuários têm acesso total.
+
+### Regras atuais
+
+Decisões que podem mudar mais à frente:
+
+- cada venda aceita uma nota só;
+- o sistema não confere quem é o prestador, então envie só notas emitidas por você;
+- a leitura entende o layout nacional da NFS-e (DANFSe), em PDF com texto. Nota escaneada é preenchida à mão;
+- cliente já cadastrado não é alterado pelos dados da nota;
+- cliente com vendas não pode ser excluído, só desativado.
+
+### Próximos passos
+
+- Relatório de vendas, por período e por cliente.
+- Antes de expor na internet: HTTPS, limite de tentativas de login e migrations para todas as tabelas.
 
 ## Estrutura
 
 ```
 app-controle/
-├── docker-compose.yml     # Banco de dados (MySQL 8.4; Postgres opcional)
+├── docker-compose.yml     # Sobe banco (MySQL 8.4), API e front
+├── .env.example           # Modelo do .env da raiz (JWT_SECRET)
+├── uploads/               # PDFs das notas (fora do git)
 ├── app-controle-api/      # API REST (Node.js + Express + TypeORM)
 └── app-controle-front/    # Frontend (React + Bootstrap)
 ```
 
 | Projeto | Descrição | README |
 |---|---|---|
-| `app-controle-api` | API REST de clientes | [app-controle-api/README.md](app-controle-api/README.md) |
+| `app-controle-api` | API REST de clientes, vendas, notas e usuários | [app-controle-api/README.md](app-controle-api/README.md) |
 | `app-controle-front` | Interface web | [app-controle-front/README.md](app-controle-front/README.md) |
 
 ## Pré-requisitos
@@ -24,8 +48,11 @@ app-controle/
 ## Subir tudo com Docker
 
 ```bash
+cp .env.example .env            # e preencha o JWT_SECRET (openssl rand -hex 32)
 docker compose up -d --build
 ```
+
+No primeiro acesso, entre com `admin` / `admin`. O sistema pede uma senha nova antes de continuar.
 
 | Serviço | Container | URL |
 |---|---|---|
@@ -38,9 +65,9 @@ A API só inicia depois que o MySQL passa no healthcheck. No container, ela usa 
 A URL da API usada pelo front é fixada no build, pelo argumento `VITE_API_URL` no `docker-compose.yml`. Se mudar essa URL, gere a imagem de novo com `docker compose up -d --build front`.
 
 ```bash
-docker compose logs -f api      # logs da API
-docker compose up -d --build    # rebuild depois de alterar o código
-docker compose down             # derruba tudo (os dados do banco continuam)
+docker compose logs -f api               # logs da API
+docker compose up -d --build api front   # atualiza depois de alterar o código (o banco continua no ar)
+docker compose down                      # derruba tudo (os dados do banco continuam)
 ```
 
 > Para desenvolver com `npm run dev`, suba só o banco (`docker compose up -d mysql`). Se o container da API estiver rodando, pare-o antes (`docker compose stop api`), porque os dois usam a porta 3333.
@@ -49,11 +76,13 @@ docker compose down             # derruba tudo (os dados do banco continuam)
 
 ```bash
 # 1. Subir só o banco de dados (MySQL na porta 3306)
+#    O compose exige o .env da raiz, mesmo só para o banco
+cp .env.example .env      # preencha o JWT_SECRET (openssl rand -hex 32)
 docker compose up -d mysql
 
 # 2. Configurar e iniciar a API
 cd app-controle-api
-cp .env.example .env
+cp .env.example .env      # preencha o JWT_SECRET (openssl rand -hex 32)
 npm install
 npm run dev
 ```
@@ -79,12 +108,29 @@ Os dados ficam no volume `mysql_data`.
 
 Para usar Postgres, descomente o serviço `postgres` no `docker-compose.yml` e, no `.env` da API, use `DB_TYPE=postgres` e `DB_PORT=5432`. Também é preciso instalar o driver: `npm install pg`.
 
+Os PDFs das notas **não ficam no banco**: ficam na pasta `uploads/`, na raiz. O container da API grava nela com o usuário 1000; se o seu for outro (`id -u`), dê a ele permissão de escrita.
+
+### Backup
+
+```bash
+docker exec app-controle-mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" app_controle' > ~/backup-app-controle.sql
+tar czf ~/backup-notas.tar.gz uploads
+```
+
+### Dados de teste
+
+`app-controle-api/sql/clientes-teste.sql` cria 30 clientes fictícios, com "TESTE" no nome. Rodar de novo apaga e recria esses clientes, **com as vendas deles**. Não envie notas reais para eles: os PDFs ficariam soltos em `uploads/`.
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -uroot -p app_controle < app-controle-api/sql/clientes-teste.sql
+```
+
 Comandos úteis:
 
 ```bash
 docker compose up -d mysql  # sobe só o banco
-docker compose down         # para o banco (os dados continuam no volume)
-docker compose down -v      # para o banco e APAGA os dados
+docker compose down         # para tudo (os dados continuam no volume)
+docker compose down -v      # para tudo e APAGA o banco inteiro
 ```
 
 A partir da pasta da API também dá para usar `npm run db:up` e `npm run db:down`, que sobem e param só o MySQL.

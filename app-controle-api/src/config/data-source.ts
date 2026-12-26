@@ -3,6 +3,10 @@ import { DataSource, type DataSourceOptions } from "typeorm";
 import { env } from "./env.js";
 import { Address } from "../entities/Address.js";
 import { Client } from "../entities/Client.js";
+import { Invoice } from "../entities/Invoice.js";
+import { Sale } from "../entities/Sale.js";
+import { User } from "../entities/User.js";
+import { CreateUsers1798286400000 } from "../migrations/1798286400000-CreateUsers.js";
 
 const defaultPorts: Record<typeof env.DB_TYPE, number> = {
   mysql: 3306,
@@ -17,7 +21,10 @@ const common = {
   port: env.DB_PORT ?? defaultPorts[env.DB_TYPE],
   username: env.DB_USER,
   password: env.DB_PASSWORD,
-  entities: [Client, Address],
+  entities: [Client, Address, Invoice, Sale, User],
+  // Imported classes work both with tsx (src) and compiled (dist). They run on startup, before synchronize
+  migrations: [CreateUsers1798286400000],
+  migrationsRun: true,
   synchronize: env.DB_SYNCHRONIZE,
   logging: env.DB_LOGGING,
 };

@@ -33,6 +33,11 @@ services:
       DB_NAME: app_controle
       DB_SYNCHRONIZE: "true"  # enquanto não houver migrations
       DB_LOGGING: "false"
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env da raiz (veja .env.example)}
+      JWT_EXPIRES_HOURS: 8
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - ./uploads:/app/uploads  # PDFs das notas
     ports:
       - "3333:3333"
     depends_on:

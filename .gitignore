@@ -1,2 +1,9 @@
 # Notas fiscais (dados reais de terceiros)
 /*.pdf
+
+# Segredos locais
+.env
+
+# PDFs enviados pelo sistema
+/uploads/*
+!/uploads/.gitkeep

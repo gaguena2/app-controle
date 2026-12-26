@@ -2,11 +2,14 @@ import { useState, type FormEvent } from 'react'
 import Modal from '../Modal.tsx'
 import { ApiError } from '../../services/api.ts'
 import type { Client, ClientInput, PersonType } from '../../types/client.ts'
+import type { InvoiceCustomer } from '../../types/sale.ts'
 import { cleanDocument, isValidDocument, maskDocument, maskZipCode, personTypeOf } from '../../utils/document.ts'
 import AddressFields, { type AddressForm } from './AddressFields.tsx'
 
 type Props = {
   client: Client | null // null = novo cliente
+  prefill?: InvoiceCustomer | null // cliente novo com os dados lidos de uma nota
+  notice?: string
   onClose: () => void
   onSubmit: (input: ClientInput) => Promise<void>
 }
@@ -24,7 +27,25 @@ function newAddress(isPrimary: boolean): AddressForm {
   }
 }
 
-function initialForm(client: Client | null): FormState {
+function initialForm(client: Client | null, prefill?: InvoiceCustomer | null): FormState {
+  if (!client && prefill) {
+    const personType = personTypeOf(prefill.document)
+    const address = newAddress(true)
+    for (const key of ['street', 'number', 'complement', 'district', 'city', 'state', 'cityIbgeCode'] as const) {
+      address[key] = prefill.address[key] ?? ''
+    }
+    address.zipCode = maskZipCode(prefill.address.zipCode ?? '')
+    return {
+      name: prefill.name ?? '',
+      email: prefill.email ?? '',
+      phone: prefill.phone ?? '',
+      personType,
+      document: maskDocument(prefill.document ?? '', personType),
+      municipalRegistration: prefill.municipalRegistration ?? '',
+      active: true,
+      addresses: [address],
+    }
+  }
   if (!client) {
     return {
       name: '', email: '', phone: '', document: '', municipalRegistration: '',
@@ -81,8 +102,8 @@ function validate(f: FormState): Errors {
   return e
 }
 
-export default function ClientFormModal({ client, onClose, onSubmit }: Props) {
-  const [form, setForm] = useState<FormState>(() => initialForm(client))
+export default function ClientFormModal({ client, prefill, notice, onClose, onSubmit }: Props) {
+  const [form, setForm] = useState<FormState>(() => initialForm(client, prefill))
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -218,6 +239,7 @@ export default function ClientFormModal({ client, onClose, onSubmit }: Props) {
     >
       <form id="client-form" onSubmit={handleSubmit} noValidate>
         {formError && <div className="alert alert-danger py-2 small">{formError}</div>}
+        {notice && <div className="alert alert-warning py-2 small" role="status">{notice}</div>}
         <h6 className="form-section">Dados do cliente</h6>
         <div className="mb-3">
           {([['PJ', 'Pessoa jurídica'], ['PF', 'Pessoa física']] as const).map(([type, label]) => (

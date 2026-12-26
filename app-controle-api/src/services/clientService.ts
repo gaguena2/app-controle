@@ -8,7 +8,9 @@ import type {
   ListClientsQuery,
   UpdateClientInput,
 } from "../validators/clientSchemas.js";
-import { formatDocument, personTypeOf } from "../utils/document.js";
+import { saleRepository } from "../repositories/saleRepository.js";
+import { invoiceStorage } from "../utils/invoiceStorage.js";
+import { cleanDocument, formatDocument, personTypeOf } from "../utils/document.js";
 
 async function ensureUnique(data: { email?: string | null; document?: string | null }, ignoreId?: string) {
   if (data.email) {
@@ -16,10 +18,8 @@ async function ensureUnique(data: { email?: string | null; document?: string | n
     if (found && found.id !== ignoreId) throw new ConflictError("Email already in use");
   }
   if (data.document) {
-    const found = await clientRepository.findBy({
-      document: In([data.document, formatDocument(data.document)]),
-    });
-    if (found.some((c) => c.id !== ignoreId)) throw new ConflictError("Document already in use");
+    const found = await clientService.findByDocument(data.document);
+    if (found && found.id !== ignoreId) throw new ConflictError("Document already in use");
   }
 }
 
@@ -33,7 +33,12 @@ function sortAddresses(client: Client) {
 export const clientService = {
   async list({ page, limit, search }: ListClientsQuery) {
     const where = search
-      ? [{ name: Like(`%${search}%`) }, { email: Like(`%${search}%`) }]
+      ? [
+          { name: Like(`%${search}%`) },
+          { email: Like(`%${search}%`) },
+          // Only when there are digits, so a name does not match letters of a CNPJ
+          ...(/\d/.test(search) ? [{ document: Like(`%${cleanDocument(search)}%`) }] : []),
+        ]
       : undefined;
 
     const [data, total] = await clientRepository.findAndCount({
@@ -51,6 +56,11 @@ export const clientService = {
     const client = await clientRepository.findOne({ where: { id }, relations: { addresses: true } });
     if (!client) throw new NotFoundError("Client not found");
     return sortAddresses(client);
+  },
+
+  /** Expects a clean document, but also finds the ones saved with punctuation. */
+  findByDocument(document: string) {
+    return clientRepository.findOneBy({ document: In([document, formatDocument(document)]) });
   },
 
   async create(input: CreateClientInput) {
@@ -98,6 +108,11 @@ export const clientService = {
 
   async remove(id: string) {
     const client = await this.findById(id);
+    if (await saleRepository.existsBy({ client: { id: client.id } })) {
+      throw new ConflictError("Client has sales", "CLIENT_HAS_SALES");
+    }
+    const { id: clientId } = client; // remove() clears the id
     await clientRepository.remove(client);
+    await invoiceStorage.removeAll(clientId);
   },
 };

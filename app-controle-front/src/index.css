@@ -379,3 +379,55 @@ body {
 .app-toast-danger {
   background: rgba(239, 68, 68, 0.9);
 }
+
+/* ---------- Login / troca de senha ---------- */
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+}
+.auth-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-size: 1.6rem;
+}
+
+/* ---------- Cliente / notas ---------- */
+.client-link {
+  color: inherit;
+  text-decoration: none;
+}
+.client-link:hover .fw-semibold {
+  text-decoration: underline;
+}
+.drop-zone {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+}
+.drop-zone.active {
+  color: #fff;
+  border-color: var(--brand-1);
+  background: rgba(99, 102, 241, 0.12);
+}
+.row-list li {
+  border-top: 1px solid var(--border);
+}
+.sale-info {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.invoice-frame {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+}
+.invoice-import {
+  max-width: 680px;
+}

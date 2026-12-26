@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import ClientFormModal from '../components/clients/ClientFormModal.tsx'
 import Modal from '../components/Modal.tsx'
 import { useToast } from '../components/Toasts.tsx'
@@ -99,7 +99,12 @@ export default function Clients() {
       setDeleting(null)
       load()
     } catch (err) {
-      notify('danger', err instanceof ApiError ? err.message : 'Erro ao excluir cliente.')
+      if (err instanceof ApiError && err.code === 'CLIENT_HAS_SALES') {
+        notify('danger', 'Este cliente tem vendas e não pode ser excluído. Se preferir, desative-o.')
+        setDeleting(null)
+      } else {
+        notify('danger', err instanceof ApiError ? err.message : 'Erro ao excluir cliente.')
+      }
     } finally {
       setRemoving(false)
     }
@@ -140,7 +145,7 @@ export default function Clients() {
               </span>
               <input
                 className="form-control bg-transparent border-start-0"
-                placeholder="Buscar por nome ou e-mail..."
+                placeholder="Buscar por nome, e-mail ou CNPJ/CPF..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -201,13 +206,13 @@ export default function Clients() {
                   {clients.map((c) => (
                     <tr key={c.id}>
                       <td>
-                        <div className="d-flex align-items-center gap-3">
+                        <Link to={`/clientes/${c.id}`} className="client-link d-flex align-items-center gap-3" title="Ver cliente e vendas">
                           <span className="avatar">{initials(c.name)}</span>
                           <div className="min-w-0">
                             <div className="fw-semibold text-truncate">{c.name}</div>
                             <div className="small text-secondary text-truncate">{c.email || 'Sem e-mail'}</div>
                           </div>
-                        </div>
+                        </Link>
                       </td>
                       <td className="d-none d-md-table-cell">{c.phone || <span className="text-secondary">—</span>}</td>
                       <td className="d-none d-lg-table-cell">{c.document ? maskDocument(c.document, personTypeOf(c.document)) : <span className="text-secondary">—</span>}</td>
@@ -293,7 +298,7 @@ export default function Clients() {
           </>
         }
       >
-        Tem certeza que deseja excluir <strong>{deleting?.name}</strong>? Essa ação não pode ser desfeita.
+        Tem certeza que deseja excluir <strong>{deleting?.name}</strong>? As notas enviadas para ele também serão apagadas. Essa ação não pode ser desfeita.
       </Modal>
     </section>
   )
