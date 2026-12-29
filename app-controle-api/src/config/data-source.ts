@@ -3,10 +3,15 @@ import { DataSource, type DataSourceOptions } from "typeorm";
 import { env } from "./env.js";
 import { Address } from "../entities/Address.js";
 import { Client } from "../entities/Client.js";
+import { Employee } from "../entities/Employee.js";
+import { EmployeeRate } from "../entities/EmployeeRate.js";
 import { Invoice } from "../entities/Invoice.js";
 import { Sale } from "../entities/Sale.js";
 import { User } from "../entities/User.js";
+import { WorkDay } from "../entities/WorkDay.js";
 import { CreateUsers1798286400000 } from "../migrations/1798286400000-CreateUsers.js";
+import { CreateEmployees1798459200000 } from "../migrations/1798459200000-CreateEmployees.js";
+import { AddDailyMinutes1798545600000 } from "../migrations/1798545600000-AddDailyMinutes.js";
 
 const defaultPorts: Record<typeof env.DB_TYPE, number> = {
   mysql: 3306,
@@ -21,9 +26,9 @@ const common = {
   port: env.DB_PORT ?? defaultPorts[env.DB_TYPE],
   username: env.DB_USER,
   password: env.DB_PASSWORD,
-  entities: [Client, Address, Invoice, Sale, User],
+  entities: [Client, Address, Invoice, Sale, User, Employee, EmployeeRate, WorkDay],
   // Imported classes work both with tsx (src) and compiled (dist). They run on startup, before synchronize
-  migrations: [CreateUsers1798286400000],
+  migrations: [CreateUsers1798286400000, CreateEmployees1798459200000, AddDailyMinutes1798545600000],
   migrationsRun: true,
   synchronize: env.DB_SYNCHRONIZE,
   logging: env.DB_LOGGING,

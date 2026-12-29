@@ -41,10 +41,12 @@ src/
 │   ├── saleService.ts     # Chamadas de /clients/:id/sales
 │   ├── authService.ts     # Login, usuário logado e troca de senha
 │   ├── userService.ts     # Chamadas de /users
+│   ├── employeeService.ts # Chamadas de /employees
+│   ├── timesheetService.ts  # Horas do mês
 │   └── token.ts           # Guarda o token no localStorage
 ├── contexts/AuthContext.tsx  # Usuário logado (useAuth)
 ├── types/                 # Tipos de cliente, venda, nota e usuário
-├── utils/                 # document (CPF/CNPJ e CEP) e format (valores e datas)
+├── utils/                 # document (CPF/CNPJ e CEP), format (valores e datas), time (horas e meses), rates (valor da hora) e timesheet (dias a lançar)
 ├── hooks/useDebounce.ts   # Espera a digitação parar antes de buscar
 ├── components/
 │   ├── Header.tsx         # Navbar fixa, com menu de serviços, botão "Novo cliente" e menu do usuário
@@ -62,6 +64,8 @@ src/
 │   ├── sales/
 │   │   ├── SalesPanel.tsx       # Vendas e notas de um cliente
 │   │   └── SaleFormModal.tsx    # Formulário da venda, com os campos da nota
+│   ├── employees/EmployeeFormModal.tsx  # Cadastro e histórico do valor da hora
+│   ├── timesheet/           # BalanceTable (balanço) e HoursFormModal (lançamento por funcionário)
 │   └── users/UserFormModal.tsx  # Cadastro e edição de usuário
 └── pages/
     ├── Home.tsx           # Tela inicial: envio de notas e serviços
@@ -69,6 +73,8 @@ src/
     ├── Login.tsx          # Aparece em qualquer rota quando não há login
     ├── ChangePassword.tsx # Primeiro acesso (obrigatória) e /senha
     ├── Users.tsx          # /admin/usuarios: cadastro de usuários
+    ├── Employees.tsx      # /funcionarios: cadastro e valor da hora
+    ├── Timesheet.tsx      # /horas: lançamento e balanço do mês
     ├── ClientDetail.tsx   # /clientes/:id: dados do cliente e vendas
     ├── ComingSoon.tsx     # Tela provisória dos serviços que ainda não existem
     └── NotFound.tsx       # 404
@@ -93,6 +99,10 @@ O botão "Novo cliente" do header abre `/clientes?novo=1`, que já mostra o form
 
 **Cliente (`/clientes/:id`)**: abre ao clicar no cliente, na lista. Mostra os dados, os endereços e as vendas. Ao enviar uma nota em PDF, a venda abre preenchida com os dados lidos dela, para conferência. Se várias forem enviadas de uma vez, ficam em "Notas sem venda" até o cadastro. Também dá para cadastrar venda sem nota e anexar o PDF depois.
 
+**Funcionários (`/funcionarios`)**: cadastro, edição, desativação e exclusão, com as horas por dia e o histórico do valor da hora, a partir de cada data.
+
+**Horas e pagamento (`/horas`)**: balanço do mês, com horas, quinzenas e total a pagar. As horas são lançadas por funcionário, em um formulário que já vem preenchido com a jornada (segunda a sexta, até hoje). Só contam depois de salvas. Aceita `8`, `8:30` ou `8,5`, e dia útil vazio é falta.
+
 **Usuários (`/admin/usuarios`)**: cadastro, edição, desativação, redefinição de senha e exclusão. Fica no card "Administração".
 
 Nenhuma tela abre sem login. O controle fica no `Shell`, em `App.tsx`, então páginas novas já nascem protegidas. O token vai em todas as chamadas feitas por `services/api.ts`, e um 401 volta para o login.
@@ -112,6 +122,8 @@ URL base em desenvolvimento: `http://localhost:3333/api`. A API já aceita requi
 | GET, POST, DELETE | `/clients/:id/invoices` | PDFs do cliente (também `/:id/file` e `/:id/data`) |
 | GET, POST, PUT, DELETE | `/clients/:id/sales` | Vendas do cliente |
 | POST, GET, PUT | `/auth/login`, `/auth/me`, `/auth/password` | Login, usuário logado e troca de senha |
+| GET, POST, PUT, DELETE | `/employees` | Funcionários e valores da hora |
+| GET, PUT | `/timesheets/:month`, `/timesheets/:month/employees/:id` | Horas do mês e lançamento por funcionário |
 | GET, POST, PUT, DELETE | `/users` | Usuários |
 
 Erros de validação voltam com status 400 neste formato: `{ error, details: [{ field, message }] }`. Use os `details` para mostrar a mensagem ao lado de cada campo. Duplicados voltam com status 409. Alguns erros trazem também um `code`, para o front traduzir a mensagem.

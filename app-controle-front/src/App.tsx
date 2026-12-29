@@ -8,6 +8,8 @@ import Login from './pages/Login.tsx'
 import NotFound from './pages/NotFound.tsx'
 import ClientDetail from './pages/ClientDetail.tsx'
 import Clients from './pages/Clients.tsx'
+import Employees from './pages/Employees.tsx'
+import Timesheet from './pages/Timesheet.tsx'
 import Users from './pages/Users.tsx'
 import { ToastProvider } from './components/Toasts.tsx'
 import { AuthProvider, useAuth } from './contexts/AuthContext.tsx'
@@ -46,6 +48,8 @@ function Shell() {
           <Route path="/" element={<Home />} />
           <Route path="/clientes" element={<Clients />} />
           <Route path="/clientes/:id" element={<ClientDetail />} />
+          <Route path="/funcionarios" element={<Employees />} />
+          <Route path="/horas" element={<Timesheet />} />
           <Route path="/admin/usuarios" element={<Users />} />
           <Route path="/senha" element={<ChangePassword />} />
           {services.filter((s) => !s.available).map((s) => (

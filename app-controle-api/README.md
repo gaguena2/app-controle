@@ -68,8 +68,8 @@ src/
 ├── config/
 │   ├── env.ts             # Lê e valida o .env com Zod
 │   └── data-source.ts     # DataSource do TypeORM (escolhe o banco por DB_TYPE)
-├── entities/              # Client, Address, Invoice (PDF), Sale e User
-├── migrations/            # Criação da tabela users e do primeiro usuário
+├── entities/              # Client, Address, Invoice (PDF), Sale, User, Employee, EmployeeRate e WorkDay
+├── migrations/            # Tabelas de usuários (com o primeiro usuário) e de funcionários
 ├── repositories/          # Repositórios do TypeORM
 ├── services/              # Regras de negócio (paginação, unicidade, etc.)
 ├── controllers/           # Recebem a requisição, validam e respondem
@@ -78,6 +78,7 @@ src/
 │   ├── document.ts        # Limpeza e validação de CPF/CNPJ
 │   ├── danfse.ts          # Leitura dos campos da NFS-e
 │   ├── invoiceStorage.ts  # PDFs em disco
+│   ├── pay.ts             # Valor da hora vigente no dia e cálculo do pagamento
 │   ├── password.ts        # Hash das senhas (scrypt)
 │   └── token.ts           # Token JWT
 ├── routes/                # Definição das rotas
@@ -223,6 +224,29 @@ O arquivo fica em `UPLOADS_DIR/<id do cliente>/<id da nota>.pdf`, e o banco guar
 
 Cliente com vendas não pode ser excluído (409, `CLIENT_HAS_SALES`). Desative-o.
 
+### Funcionários
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/employees?page=1&limit=10&search=` | Lista funcionários, com os valores da hora (`rates`) |
+| GET | `/employees/:id` | Busca um funcionário |
+| POST | `/employees` | Recebe `{ name, active?, dailyMinutes?, rates: [{ startDate, hourlyRate }] }`, com ao menos um valor |
+| PUT | `/employees/:id` | Aceita só parte dos campos. A lista `rates` **substitui** a atual: envie o `id` dos valores que ficam |
+| DELETE | `/employees/:id` | Remove. Com horas lançadas responde 409 (`EMPLOYEE_HAS_HOURS`): desative-o |
+
+Cada valor vale a partir de `startDate` (`AAAA-MM-DD`), até o próximo começar, e pode subir ou descer. Remover um valor já usado em horas lançadas responde 409 (`RATE_IN_USE`). Editar um valor existente recalcula os dias pagos com ele.
+
+`dailyMinutes` é a jornada em minutos (padrão 480). Serve só para o front preencher as horas.
+
+### Horas e pagamento
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/timesheets/:month` | Horas e valores de um mês (`AAAA-MM`), por dia e funcionário, com totais por quinzena e mês |
+| PUT | `/timesheets/:month/employees/:employeeId` | Recebe `{ days: [{ date, minutes }] }`, que **substitui** os dias do funcionário no mês, e devolve o mês atualizado |
+
+O tempo é guardado em minutos: `0` é falta, e dia ausente da lista ainda não foi lançado. O valor de cada dia é arredondado em centavos, e os totais são a soma dos dias. `rates` traz os valores vigentes no mês. No dia, `hourlyRate` vem `null` se nenhum valor tinha começado.
+
 ### Erros
 
 | Status | Quando acontece | Corpo |
@@ -237,7 +261,7 @@ Cliente com vendas não pode ser excluído (409, `CLIENT_HAS_SALES`). Desative-o
 
 ## Migrations (TypeORM)
 
-As migrations pendentes rodam sozinhas quando a API sobe. Hoje há uma, a `CreateUsers`, que cria a tabela `users` e o primeiro usuário (`admin` / `admin`). Ela foi testada só no MySQL.
+As migrations pendentes rodam sozinhas quando a API sobe. Hoje há três, testadas só no MySQL: `CreateUsers`, que cria a tabela `users` e o primeiro usuário (`admin` / `admin`); `CreateEmployees`, que cria `employees`, `employee_rates` e `work_days`; e `AddDailyMinutes`, que inclui a jornada em `employees`.
 
 As tabelas `clients`, `addresses`, `invoices` e `sales` ainda são criadas pelo `DB_SYNCHRONIZE=true`, que serve em desenvolvimento. **Em produção, crie migrations também para elas** e use `DB_SYNCHRONIZE=false`.
 

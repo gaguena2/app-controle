@@ -17,6 +17,22 @@ export const services: Service[] = [
     available: true,
   },
   {
+    title: 'Funcionários',
+    description: 'Cadastro e valor da hora de cada um.',
+    icon: 'bi-person-badge-fill',
+    path: '/funcionarios',
+    accent: '#f97316',
+    available: true,
+  },
+  {
+    title: 'Horas e pagamento',
+    description: 'Lance as horas do dia e veja o total a pagar no mês.',
+    icon: 'bi-clock-history',
+    path: '/horas',
+    accent: '#14b8a6',
+    available: true,
+  },
+  {
     title: 'Produtos',
     description: 'Catálogo de produtos e serviços.',
     icon: 'bi-box-seam-fill',

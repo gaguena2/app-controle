@@ -7,6 +7,8 @@ Monorepo do App Controle, um sistema de controle de clientes e vendas de serviç
 - **Enviar nota**: na tela inicial, a partir do PDF da NFS-e, cadastra o cliente (se não existir) e gera a venda. Se a leitura ficar incompleta, abre os formulários com o que foi lido.
 - **Clientes**: cadastro de pessoa física ou jurídica, com vários endereços.
 - **Vendas**: cada cliente tem várias, com os campos da nota e o PDF anexado.
+- **Funcionários**: cadastro com o histórico do valor da hora.
+- **Horas e pagamento**: horas de cada dia, lançadas por funcionário e já preenchidas com a jornada dele, e balanço do mês, com o total a pagar.
 - **Usuários**: login obrigatório em todas as telas e rotas. Todos os usuários têm acesso total.
 
 ### Regras atuais
@@ -17,6 +19,9 @@ Decisões que podem mudar mais à frente:
 - o sistema não confere quem é o prestador, então envie só notas emitidas por você;
 - a leitura entende o layout nacional da NFS-e (DANFSe), em PDF com texto. Nota escaneada é preenchida à mão;
 - cliente já cadastrado não é alterado pelos dados da nota;
+- o valor da hora vale a partir de uma data, até o próximo começar, e pode subir ou descer. Cada dia é pago pelo valor vigente nele;
+- a jornada preenche de segunda a sexta, até o dia atual, e só conta no pagamento depois de salva;
+- funcionário com horas lançadas não pode ser excluído, só desativado;
 - cliente com vendas não pode ser excluído, só desativado.
 
 ### Próximos passos

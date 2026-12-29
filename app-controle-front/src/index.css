@@ -431,3 +431,26 @@ body {
 .invoice-import {
   max-width: 680px;
 }
+
+/* ---------- Funcionários / horas ---------- */
+.rate-date {
+  flex: 0 0 165px;
+  color-scheme: dark;
+}
+.month-input {
+  width: 215px;
+  background: transparent;
+  border-color: var(--border);
+  color-scheme: dark;
+}
+.hours-row {
+  display: grid;
+  grid-template-columns: 1fr 84px 90px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+}
+.hours-row.weekend {
+  background: rgba(255, 255, 255, 0.04);
+}
