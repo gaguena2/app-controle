@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { DataSource, type DataSourceOptions } from "typeorm";
 import { env } from "./env.js";
 import { Address } from "../entities/Address.js";
+import { Bill } from "../entities/Bill.js";
 import { Client } from "../entities/Client.js";
 import { Employee } from "../entities/Employee.js";
 import { EmployeeRate } from "../entities/EmployeeRate.js";
@@ -12,6 +13,7 @@ import { WorkDay } from "../entities/WorkDay.js";
 import { CreateUsers1798286400000 } from "../migrations/1798286400000-CreateUsers.js";
 import { CreateEmployees1798459200000 } from "../migrations/1798459200000-CreateEmployees.js";
 import { AddDailyMinutes1798545600000 } from "../migrations/1798545600000-AddDailyMinutes.js";
+import { CreateBills1798632000000 } from "../migrations/1798632000000-CreateBills.js";
 
 const defaultPorts: Record<typeof env.DB_TYPE, number> = {
   mysql: 3306,
@@ -26,9 +28,9 @@ const common = {
   port: env.DB_PORT ?? defaultPorts[env.DB_TYPE],
   username: env.DB_USER,
   password: env.DB_PASSWORD,
-  entities: [Client, Address, Invoice, Sale, User, Employee, EmployeeRate, WorkDay],
+  entities: [Client, Address, Invoice, Sale, User, Employee, EmployeeRate, WorkDay, Bill],
   // Imported classes work both with tsx (src) and compiled (dist). They run on startup, before synchronize
-  migrations: [CreateUsers1798286400000, CreateEmployees1798459200000, AddDailyMinutes1798545600000],
+  migrations: [CreateUsers1798286400000, CreateEmployees1798459200000, AddDailyMinutes1798545600000, CreateBills1798632000000],
   migrationsRun: true,
   synchronize: env.DB_SYNCHRONIZE,
   logging: env.DB_LOGGING,

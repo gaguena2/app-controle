@@ -1,8 +1,6 @@
-import express, { Router } from "express";
+import { Router } from "express";
 import { invoiceController } from "../controllers/invoiceController.js";
-
-// The body is the PDF itself, one file per request
-const pdfBody = express.raw({ type: "application/pdf", limit: "10mb" });
+import { pdfBody } from "../middlewares/pdfBody.js";
 
 // Finds or creates the client from the invoice, and creates the sale
 export const importRoutes = Router();

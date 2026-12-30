@@ -9,6 +9,7 @@ Monorepo do App Controle, um sistema de controle de clientes e vendas de serviç
 - **Vendas**: cada cliente tem várias, com os campos da nota e o PDF anexado.
 - **Funcionários**: cadastro com o histórico do valor da hora.
 - **Horas e pagamento**: horas de cada dia, lançadas por funcionário e já preenchidas com a jornada dele, e balanço do mês, com o total a pagar.
+- **Contas a pagar**: cadastro pelo PDF do boleto ou à mão, com vencimento, pagamento e o PDF guardado.
 - **Usuários**: login obrigatório em todas as telas e rotas. Todos os usuários têm acesso total.
 
 ### Regras atuais
@@ -22,6 +23,9 @@ Decisões que podem mudar mais à frente:
 - o valor da hora vale a partir de uma data, até o próximo começar, e pode subir ou descer. Cada dia é pago pelo valor vigente nele;
 - a jornada preenche de segunda a sexta, até o dia atual, e só conta no pagamento depois de salva;
 - funcionário com horas lançadas não pode ser excluído, só desativado;
+- boleto lido por completo é cadastrado direto; faltando algo, abre o formulário com o que foi lido. O mesmo boleto não entra duas vezes;
+- valor e vencimento vêm da linha digitável, que tem dígitos verificadores. Fornecedor e número do documento dependem do layout, então confira;
+- registrar o pagamento só dá baixa na conta. O sistema não paga o boleto;
 - cliente com vendas não pode ser excluído, só desativado.
 
 ### Próximos passos
@@ -67,7 +71,7 @@ No primeiro acesso, entre com `admin` / `admin`. O sistema pede uma senha nova a
 
 A API só inicia depois que o MySQL passa no healthcheck. No container, ela usa `DB_HOST=mysql` (o nome do serviço) e `DB_SYNCHRONIZE=true`.
 
-A URL da API usada pelo front é fixada no build, pelo argumento `VITE_API_URL` no `docker-compose.yml`. Se mudar essa URL, gere a imagem de novo com `docker compose up -d --build front`.
+No Docker, o front chama a API em `/api`, no mesmo endereço do site, e o nginx do front repassa para o container da API. Por isso funciona em qualquer servidor ou domínio, sem configurar URL. O valor fica no argumento `VITE_API_URL` do `docker-compose.yml` e entra no build: se mudar, rode `docker compose up -d --build front`.
 
 ```bash
 docker compose logs -f api               # logs da API

@@ -49,8 +49,8 @@ services:
     build:
       context: ./app-controle-front
       args:
-        # Endereço da API visto pelo NAVEGADOR (não pelo container)
-        VITE_API_URL: http://localhost:3333/api
+        # Mesmo endereço do site: o nginx do front repassa /api para a API
+        VITE_API_URL: /api
     container_name: app-controle-front
     ports:
       - "8080:80"

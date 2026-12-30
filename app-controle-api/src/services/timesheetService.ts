@@ -5,14 +5,11 @@ import { AppError } from "../errors/AppError.js";
 import { employeeRepository } from "../repositories/employeeRepository.js";
 import { workDayRepository } from "../repositories/workDayRepository.js";
 import { payInCents, rateOn } from "../utils/pay.js";
+import { lastDateOf } from "../utils/dates.js";
 import type { SaveDaysInput } from "../validators/timesheetSchemas.js";
 import { employeeService } from "./employeeService.js";
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-
-function lastDateOf(month: string) {
-  return new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).toISOString().slice(0, 10);
-}
 
 export const timesheetService = {
   /**

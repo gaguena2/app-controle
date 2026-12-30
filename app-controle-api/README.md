@@ -68,7 +68,7 @@ src/
 ├── config/
 │   ├── env.ts             # Lê e valida o .env com Zod
 │   └── data-source.ts     # DataSource do TypeORM (escolhe o banco por DB_TYPE)
-├── entities/              # Client, Address, Invoice (PDF), Sale, User, Employee, EmployeeRate e WorkDay
+├── entities/              # Client, Address, Invoice (PDF), Sale, User, Employee, EmployeeRate, WorkDay e Bill
 ├── migrations/            # Tabelas de usuários (com o primeiro usuário) e de funcionários
 ├── repositories/          # Repositórios do TypeORM
 ├── services/              # Regras de negócio (paginação, unicidade, etc.)
@@ -76,7 +76,11 @@ src/
 ├── validators/            # Schemas Zod
 ├── utils/
 │   ├── document.ts        # Limpeza e validação de CPF/CNPJ
+│   ├── pdfText.ts         # Texto dos PDFs, com posição
 │   ├── danfse.ts          # Leitura dos campos da NFS-e
+│   ├── boleto.ts          # Leitura dos boletos
+│   ├── digitableLine.ts   # Validação da linha digitável, valor e vencimento
+│   ├── billStorage.ts     # PDFs das contas em disco
 │   ├── invoiceStorage.ts  # PDFs em disco
 │   ├── pay.ts             # Valor da hora vigente no dia e cálculo do pagamento
 │   ├── password.ts        # Hash das senhas (scrypt)
@@ -247,6 +251,31 @@ Cada valor vale a partir de `startDate` (`AAAA-MM-DD`), até o próximo começar
 
 O tempo é guardado em minutos: `0` é falta, e dia ausente da lista ainda não foi lançado. O valor de cada dia é arredondado em centavos, e os totais são a soma dos dias. `rates` traz os valores vigentes no mês. No dia, `hourlyRate` vem `null` se nenhum valor tinha começado.
 
+### Contas a pagar
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/bills?page=1&limit=10&search=&status=` | Lista contas. `status`: `open` (inclui vencidas), `overdue`, `paid` ou `all` (padrão). `search` filtra por fornecedor, CNPJ/CPF, descrição ou número do documento |
+| GET | `/bills/summary` | Quantidade e valor: em aberto, vencidas, a vencer em 7 dias e pagas no mês |
+| GET | `/bills/:id` | Busca uma conta |
+| POST | `/bills` | Cadastra à mão |
+| POST | `/bills/import?fileName=boleto.pdf` | Cadastra a partir do PDF, enviado no corpo |
+| PUT | `/bills/:id` | Aceita só parte dos campos. `paidDate` registra o pagamento, e `paidDate: null` desfaz |
+| DELETE | `/bills/:id` | Exclui a conta e o PDF |
+| GET, PUT | `/bills/:id/file` | Baixa o PDF, ou envia e troca (`?fileName=`) |
+
+| Campo | Regras |
+|---|---|
+| `supplierName`, `dueDate`, `amount` | obrigatórios |
+| `supplierDocument` | opcional, CPF ou CNPJ válido |
+| `digitableLine` | opcional, única, 47 dígitos (boleto) ou 48 (consumo e impostos), com dígitos verificadores conferidos |
+| `documentNumber`, `description` | opcionais |
+| `paidDate`, `paidAmount` | `paidAmount` é igual a `amount` se não for enviado |
+
+A importação responde 201 `{ status: "created", bills, skipped }` ou 200 `{ status: "incomplete", data, skipped }`, quando falta algo e **nada foi gravado**. Um carnê gera uma conta por boleto, cada uma com cópia do PDF; `skipped` conta os que já estavam cadastrados. Se todos já estavam, responde 409 (`DIGITABLE_LINE_IN_USE`).
+
+Valor e vencimento vêm da linha digitável. Contas de consumo não trazem o vencimento nela, então ele é lido do texto. O nome do fornecedor segue o último usado para o mesmo CNPJ/CPF. Os PDFs ficam em `UPLOADS_DIR/bills`.
+
 ### Erros
 
 | Status | Quando acontece | Corpo |
@@ -261,7 +290,7 @@ O tempo é guardado em minutos: `0` é falta, e dia ausente da lista ainda não 
 
 ## Migrations (TypeORM)
 
-As migrations pendentes rodam sozinhas quando a API sobe. Hoje há três, testadas só no MySQL: `CreateUsers`, que cria a tabela `users` e o primeiro usuário (`admin` / `admin`); `CreateEmployees`, que cria `employees`, `employee_rates` e `work_days`; e `AddDailyMinutes`, que inclui a jornada em `employees`.
+As migrations pendentes rodam sozinhas quando a API sobe. Hoje há quatro, testadas só no MySQL: `CreateUsers`, que cria a tabela `users` e o primeiro usuário (`admin` / `admin`); `CreateEmployees`, que cria `employees`, `employee_rates` e `work_days`; `AddDailyMinutes`, que inclui a jornada em `employees`; e `CreateBills`, que cria `bills`.
 
 As tabelas `clients`, `addresses`, `invoices` e `sales` ainda são criadas pelo `DB_SYNCHRONIZE=true`, que serve em desenvolvimento. **Em produção, crie migrations também para elas** e use `DB_SYNCHRONIZE=false`.
 

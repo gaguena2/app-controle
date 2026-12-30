@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import Header from './components/Header.tsx'
 import Footer from './components/Footer.tsx'
 import Home from './pages/Home.tsx'
+import Bills from './pages/Bills.tsx'
 import ChangePassword from './pages/ChangePassword.tsx'
 import ComingSoon from './pages/ComingSoon.tsx'
 import Login from './pages/Login.tsx'
@@ -50,6 +51,7 @@ function Shell() {
           <Route path="/clientes/:id" element={<ClientDetail />} />
           <Route path="/funcionarios" element={<Employees />} />
           <Route path="/horas" element={<Timesheet />} />
+          <Route path="/contas-a-pagar" element={<Bills />} />
           <Route path="/admin/usuarios" element={<Users />} />
           <Route path="/senha" element={<ChangePassword />} />
           {services.filter((s) => !s.available).map((s) => (

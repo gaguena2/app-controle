@@ -1,9 +1,6 @@
-import { getDocumentProxy } from "unpdf";
 import { cleanDocument } from "./document.js";
+import { LINE, readPages } from "./pdfText.js";
 
-type Item = { text: string; x: number; y: number }; // y grows upwards
-
-const LINE = 2; // vertical tolerance for texts on the same line
 const COLUMN_WIDTH = 140;
 const CUSTOMER = "TOMADOR / ADQUIRENTE";
 
@@ -13,7 +10,7 @@ const CUSTOMER = "TOMADOR / ADQUIRENTE";
  * a scanned document results in all nulls.
  */
 export async function readDanfse(content: Buffer) {
-  const items = await readItems(content);
+  const [items = []] = await readPages(content, 1);
 
   // Some labels repeat (provider and customer), so the search can start below a section title
   const find = (label: string, below?: string) => {
@@ -108,22 +105,6 @@ export async function readDanfse(content: Buffer) {
 }
 
 export type InvoiceData = Awaited<ReturnType<typeof readDanfse>>;
-
-async function readItems(content: Buffer): Promise<Item[]> {
-  try {
-    const pdf = await getDocumentProxy(new Uint8Array(content));
-    try {
-      const { items } = await (await pdf.getPage(1)).getTextContent();
-      return items
-        .flatMap((i) => ("str" in i && i.str.trim() ? [{ text: i.str.trim(), x: i.transform[4], y: i.transform[5] }] : []))
-        .sort((a, b) => (Math.abs(a.y - b.y) > LINE ? b.y - a.y : a.x - b.x));
-    } finally {
-      await pdf.loadingTask.destroy();
-    }
-  } catch {
-    return []; // damaged or password-protected: the user fills the sale in by hand
-  }
-}
 
 /** "Bariri / SP" => ["Bariri", "SP"] */
 function splitPair(text: string | null) {

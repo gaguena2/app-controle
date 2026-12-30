@@ -33,6 +33,14 @@ export const services: Service[] = [
     available: true,
   },
   {
+    title: 'Contas a pagar',
+    description: 'Boletos e despesas, com vencimento e pagamento.',
+    icon: 'bi-receipt-cutoff',
+    path: '/contas-a-pagar',
+    accent: '#ef4444',
+    available: true,
+  },
+  {
     title: 'Produtos',
     description: 'Catálogo de produtos e serviços.',
     icon: 'bi-box-seam-fill',
@@ -50,7 +58,7 @@ export const services: Service[] = [
   },
   {
     title: 'Financeiro',
-    description: 'Contas a pagar e a receber.',
+    description: 'Contas a receber e resultado do mês.',
     icon: 'bi-cash-coin',
     path: '/financeiro',
     accent: '#f59e0b',

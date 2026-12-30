@@ -9,6 +9,7 @@ export function uploadErrorMessage(err: unknown) {
   if (err.code === 'INVALID_PDF') return 'não é um PDF válido'
   if (err.code === 'FILE_TOO_LARGE') return 'passa de 10 MB'
   if (err.code === 'ACCESS_KEY_IN_USE') return 'esta nota já está cadastrada'
+  if (err.code === 'DIGITABLE_LINE_IN_USE') return 'este boleto já está cadastrado'
   return err.message
 }
 
